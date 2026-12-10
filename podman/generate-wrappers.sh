@@ -43,10 +43,6 @@ done
 for cmd in  mrworkbench; do
   sudo tee /usr/local/bin/$cmd >/dev/null <<'EOF'
 #!/usr/bin/env bash
-# if the current directory is home, then -v "$HOME/":"$HOME/":z is redundant, and podman will raise and error
-# Docker does not have this issue, but we use podman for rootless containers, so we need to handle this case
-# podmen devs will not fix this, as they consider it a user error
-# https://github.com/podman-container-tools/podman/issues/4217
 
 env_args=()
 
@@ -57,22 +53,22 @@ else
   env_args+=(-v "$HOME/":"$HOME/":z -v "$PWD":"$PWD":z)
 fi
 
-exec nohup podman run --rm -it \\
+exec nohup podman run --rm -it \
   "${env_args[@]}" \
-  -v /usr/share/mrtools:/usr/share/mrtools:ro,z \\
-  -w "\$PWD" \\
-  -v "\$HOME/.mrtools":/home/mruser/.mrtools:z \\
-  -v "\$HOME/.mrskew.rc":/home/mruser/.mrskew.rc:ro,z \\
-  -v "\$HOME/.method-r":/home/mruser/.method-r:z \\
-  -e HOME=/home/mruser \\
-  -e USER="\$USER" \\
-  -e DISPLAY="\$DISPLAY" \\
-  -e XAUTHORITY=/home/mruser/.Xauthority \\
-  -v "\${XAUTHORITY:-\$HOME/.Xauthority}":/home/mruser/.Xauthority:ro,z \\
-  --network host \\
-  -e MRTOOLS_RCPATH=/home/mruser/.mrtools/rc:/usr/share/mrtools/rc \\
-  localhost/mrtools-runner \\
-  /usr/share/mrtools/bin/$cmd "\$@" \\
+  -v /usr/share/mrtools:/usr/share/mrtools:ro,z \
+  -w "$PWD" \
+  -v "$HOME/.mrtools":/home/mruser/.mrtools:z \
+  -v "$HOME/.mrskew.rc":/home/mruser/.mrskew.rc:ro,z \
+  -v "$HOME/.method-r":/home/mruser/.method-r:z \
+  -e HOME=/home/mruser \
+  -e USER="$USER" \
+  -e DISPLAY="$DISPLAY" \
+  -e XAUTHORITY=/home/mruser/.Xauthority \
+  -v "${XAUTHORITY:-\$HOME/.Xauthority}":/home/mruser/.Xauthority:ro,z \
+  --network host \
+  -e MRTOOLS_RCPATH=/home/mruser/.mrtools/rc:/usr/share/mrtools/rc \
+  localhost/mrtools-runner \
+  /usr/share/mrtools/bin/$cmd "$@" \
   2>/dev/null &
 EOF
   sudo chmod 755 /usr/local/bin/$cmd

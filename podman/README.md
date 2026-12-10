@@ -2,6 +2,8 @@
 Create a container image for running Method R tools
 ===================================================
 
+Update: I do not yet know why, but the current versions of the Method R tools are now working without podman.
+
 ## Create the image
 
 podman build -t mrtools-runner .
